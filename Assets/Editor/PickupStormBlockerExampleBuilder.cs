@@ -367,8 +367,8 @@ public static class PickupStormBlockerExampleBuilder
         return id;
     }
 
-    /// <summary>Writes the id into the VRChat pipeline component under root (the
-    /// one the SDK's "attach" button fills in).</summary>
+    /// <summary>Writes the id into the VRChat pipeline component under root
+    /// (the one the SDK's "attach" button fills in).</summary>
     public static bool SetWorldId(GameObject root, string id)
     {
         foreach (var component in root.GetComponentsInChildren<Component>(true))

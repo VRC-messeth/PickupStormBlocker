@@ -1,10 +1,12 @@
 // DEV ONLY: lives in this repo's Assets/Editor, is not part of the published
 // package. Menu: Tools > Pickup Storm Blocker > Dev - Record the demo clip
+//
 // One click: enters Play Mode in the example scene, plays a fixed sequence
 // (guard off, storm on the mannequin, guard back on, block), films it from a
-// fixed camera at a fixed frame rate, leaves Play Mode and writes
-//   Recordings/demo.mp4      the clip
-//   docs/media/demo.gif      the README's GIF (through Tools/make_gif.py)
+// fixed camera at a fixed frame rate, leaves Play Mode and writes:
+// - Recordings/demo.mp4      the clip
+// - docs/media/demo.gif      the README's GIF (through Tools/make_gif.py)
+//
 // Other editor scripts can film their own take with Record(name, makeGif).
 // Needs ffmpeg and python on PATH. The frames stay in Recordings/demo_frames.
 using System.Diagnostics;
@@ -23,8 +25,8 @@ public static class PickupStormBlockerDemoRecorder
     const int Width = 1280, Height = 720, Fps = 30;
 
     // Where the camera stands and what it looks at: just past the desk, off to
-    // the left, so the
-    // storm above the mannequin does not cover the status sign on the far wall.
+    // the left, so the storm above the mannequin does not cover the status sign
+    // on the far wall.
     static readonly Vector3 CameraPosition = new Vector3(-2.6f, 2.4f, 1.2f);
     static readonly Vector3 CameraTarget = new Vector3(0f, 3f, 6.8f);
     const float FieldOfView = 60f;
