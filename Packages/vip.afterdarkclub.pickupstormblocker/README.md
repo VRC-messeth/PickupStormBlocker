@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/VRC-messeth/PickupStormBlocker?label=release)](https://github.com/VRC-messeth/PickupStormBlocker/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Unity 2022.3](https://img.shields.io/badge/Unity-2022.3-lightgrey)
-![VRChat SDK Worlds 3.5+](https://img.shields.io/badge/VRChat%20SDK%20Worlds-3.5%2B-lightgrey)
+![Built with VRChat SDK Worlds 3.10](https://img.shields.io/badge/VRChat%20SDK%20Worlds-built%20with%203.10-lightgrey)
 
 <p align="center"><img src="docs/media/demo.gif" width="720" alt="A mannequin on a calm day, then a storm of pickups swarms above its head, then the storm is blocked and every pickup is back in its place"></p>
 
