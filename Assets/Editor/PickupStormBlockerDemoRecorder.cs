@@ -142,9 +142,6 @@ public static class PickupStormBlockerDemoRecorder
         if (Directory.Exists(FrameDir)) Directory.Delete(FrameDir, true);
         Directory.CreateDirectory(FrameDir);
 
-        // Only in the local filming copy of the scene; not part of the picture.
-        var post = GameObject.Find("FilmingPost");
-        if (post) post.SetActive(false);
         if (BeforeFilming != null) BeforeFilming();
 
         var go = new GameObject("DemoRecorderCamera");
