@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as the README says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a way around the guard, or a way to lock a world on purpose? Please report it privately instead: see SECURITY.md.
+  - type: input
+    attributes:
+      label: Package version
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: VRChat SDK - Worlds version
+      placeholder: "3.10.6"
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Installed with
+      options:
+        - Creator Companion
+        - .unitypackage
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Where it happens
+      options:
+        - Unity editor (setup, compile, build)
+        - Play Mode (ClientSim)
+        - Live VRChat instance
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Console or log output
+      render: text

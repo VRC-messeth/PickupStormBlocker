@@ -1,0 +1,31 @@
+name: False positive
+description: The guard locked the pickups although nobody was attacking
+labels: [false-positive]
+body:
+  - type: input
+    attributes:
+      label: Package version
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What was happening in the world
+      description: What moved the objects? A script, a minigame, a vehicle, players throwing things, a reset button.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The log line
+      description: Paste the "[PickupStormBlocker] ATTACK STOPPED ..." line from the Console or the VRChat log. It carries the counts and the position.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Settings changed from the defaults
+      placeholder: "Min Objects 12, Cluster Meters 3"
+  - type: input
+    attributes:
+      label: How many objects does the blocker guard
+      description: Shown in the dialog after "Set up or rebind in this scene".

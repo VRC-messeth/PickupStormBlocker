@@ -1,0 +1,5 @@
+The .fbx models and colormap.png in this folder are from Kenney's Food Kit 2.0
+https://kenney.nl/assets/food-kit
+
+License: Creative Commons Zero (CC0), https://creativecommons.org/publicdomain/zero/1.0/
+Created and distributed by Kenney (www.kenney.nl). Thank you, Kenney.

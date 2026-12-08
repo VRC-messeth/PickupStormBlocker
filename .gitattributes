@@ -1,0 +1,24 @@
+# Text is stored with LF. Unity writes LF for its own YAML files.
+* text=auto eol=lf
+
+*.cs      text diff=csharp
+*.meta    text
+*.asset   text
+*.unity   text
+*.mat     text
+*.prefab  text
+*.asmdef  text
+*.json    text
+*.md      text
+
+*.png     binary
+*.fbx     binary
+*.dll     binary
+
+# Keep GitHub's language bar about the package, not the bundled demo assets or generated Unity YAML.
+Packages/vip.afterdarkclub.pickupstormblocker/Samples/** linguist-vendored
+*.unity   linguist-generated
+*.asset   linguist-generated
+*.mat     linguist-generated
+*.meta    linguist-generated
+ProjectSettings/** linguist-generated
