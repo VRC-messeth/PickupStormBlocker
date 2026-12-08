@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.6.1]
 
 ### Fixed
 
@@ -36,4 +36,5 @@ First public beta. The guard is taken from the pickup storm guard that has run i
 - Play Mode test: `Tools > Pickup Storm Blocker > Simulate an attack (Play Mode)`.
 - Example scene with in-world buttons: a staged storm on a mannequin or on yourself, a guard switch, a lock mode switch, a mirror and a link panel.
 
+[0.6.1]: https://github.com/VRC-messeth/PickupStormBlocker/releases/tag/v0.6.1
 [0.6.0]: https://github.com/VRC-messeth/PickupStormBlocker/releases/tag/v0.6.0

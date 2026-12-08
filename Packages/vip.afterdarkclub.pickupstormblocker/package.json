@@ -1,7 +1,7 @@
 {
   "name": "vip.afterdarkclub.pickupstormblocker",
   "displayName": "VRChat Pickup Storm Blocker",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "unity": "2022.3",
   "description": "Stops 'item mover' attacks (item bombs) in VRChat worlds: when a modified client swarms pickups around a player to lag people out, every client sends the pickups home and locks them for a few minutes. Nothing is sent over the network.",
   "author": {
@@ -11,7 +11,7 @@
   "license": "MIT",
   "changelogUrl": "https://github.com/VRC-messeth/PickupStormBlocker/blob/main/CHANGELOG.md",
   "documentationUrl": "https://github.com/VRC-messeth/PickupStormBlocker#readme",
-  "url": "https://github.com/VRC-messeth/PickupStormBlocker/releases/download/v0.6.0/vip.afterdarkclub.pickupstormblocker-0.6.0.zip",
+  "url": "https://github.com/VRC-messeth/PickupStormBlocker/releases/download/v0.6.1/vip.afterdarkclub.pickupstormblocker-0.6.1.zip",
   "vpmDependencies": {
     "com.vrchat.worlds": ">=3.5.0"
   },
