@@ -162,13 +162,31 @@ namespace AfterDarkClub
         private int[] _jumpIdx = new int[Ring];
         private float[] _jumpTime = new float[Ring];
         private Vector3[] _jumpPos = new Vector3[Ring];
+        // Who owned the object when the jump was sampled (-1: nobody valid).
+        // Ownership changes once the resetter takes objects back, so a report
+        // must name the owner seen at the time, not the owner now.
+        private int[] _jumpOwner = new int[Ring];
         private int _jumpWrite, _jumpFilled;
         private int[] _cIdx = new int[Ring];
         private Vector3[] _cPos = new Vector3[Ring];
+        private int[] _cOwner = new int[Ring];
+        // Evidence already used by a report: jump records of object i up to
+        // _spentAt[i], and an object that was in a reported pile and has not
+        // left it since. One incident gives one report; new movement after it
+        // is new evidence.
+        private float[] _spentAt;
+        private bool[] _pileSpent;
+        private int[] _awayOwner;   // owner when last sampled away from home
         private Vector3 _bestCenter;
         private int _cursor;
         private float _nextEval, _nextPileEval, _armedAt, _nextDrop;
         private int _pileStreak;
+        // The pile seen at the last check: its members (_pileMark[i] ==
+        // _pileStamp), how many, and its middle. Only the same pile, still
+        // there, adds to _pileStreak.
+        private int[] _pileMark;
+        private int _pileStamp = 1, _pileMembers;
+        private Vector3 _pileCenter;
         private bool _locked;
         private float _lockUntil, _currentLock;
         private float _lastUnlockAt = -100000f;
@@ -272,6 +290,8 @@ namespace AfterDarkClub
             _basePos = new Vector3[_n]; _lastPos = new Vector3[_n]; _baseTime = new float[_n]; _baseValid = new bool[_n];
             _away = new bool[_n]; _restless = new bool[_n]; _pinned = new bool[_n];
             _seen = new int[_n]; _flipped = new bool[_n]; _sweep = new bool[_n];
+            _spentAt = new float[_n]; _pileSpent = new bool[_n]; _awayOwner = new int[_n]; _pileMark = new int[_n];
+            for (int i = 0; i < _n; i++) { _spentAt[i] = -1f; _awayOwner[i] = -1; }
 
             // Every client rolls its own, slightly more sensitive thresholds.
             float jitter = Mathf.Clamp(sensitivityJitter, 0f, .4f);
@@ -389,8 +409,18 @@ namespace AfterDarkClub
                 bool away = !held && (p - _Home(i)).sqrMagnitude >= home2;
                 _away[i] = away;
                 _restless[i] = step2 > .0004f;      // more than 2 cm since the last visit
+                // A reported pile stops counting once its object goes home, is
+                // held, or jumps somewhere new.
+                if (!away || jumped) _pileSpent[i] = false;
+                int owner = -1;
+                if (away)
+                {
+                    VRCPlayerApi o = Networking.GetOwner(t.gameObject);
+                    if (Utilities.IsValid(o)) owner = o.playerId;
+                }
+                _awayOwner[i] = owner;
                 if (!jumped || !away) continue;
-                _jumpIdx[_jumpWrite] = i; _jumpTime[_jumpWrite] = now; _jumpPos[_jumpWrite] = p;
+                _jumpIdx[_jumpWrite] = i; _jumpTime[_jumpWrite] = now; _jumpPos[_jumpWrite] = p; _jumpOwner[_jumpWrite] = owner;
                 _jumpWrite = (_jumpWrite + 1) % Ring;
                 if (_jumpFilled < Ring) _jumpFilled++;
             }
@@ -409,8 +439,8 @@ namespace AfterDarkClub
                 int slot = (_jumpWrite - 1 - k + Ring) % Ring;
                 if (_jumpTime[slot] < cutoff) break;
                 int i = _jumpIdx[slot];
-                if (_seen[i] == _stamp) continue;
-                _seen[i] = _stamp; _cIdx[m] = i; _cPos[m] = _jumpPos[slot]; m++;
+                if (_seen[i] == _stamp || _jumpTime[slot] <= _spentAt[i]) continue;
+                _seen[i] = _stamp; _cIdx[m] = i; _cPos[m] = _jumpPos[slot]; _cOwner[m] = _jumpOwner[slot]; m++;
             }
             if (m < _minObjects) return;
             if (Time.time < _armedAt) return;
@@ -429,7 +459,7 @@ namespace AfterDarkClub
             if (Time.time < _armedAt) { _pileStreak = 0; return; }
             int m = 0;
             for (int i = 0; i < _n && m < Ring; i++)
-                if (_away[i]) { _cIdx[m] = i; _cPos[m] = _lastPos[i]; m++; }
+                if (_away[i] && !_pileSpent[i]) { _cIdx[m] = i; _cPos[m] = _lastPos[i]; _cOwner[m] = _awayOwner[i]; m++; }
             if (m < _pileObjects) { _pileStreak = 0; return; }
             int best = _BestCluster(m, _pileMeters, _pileObjects);
             if (best < _pileObjects) { _pileStreak = 0; return; }
@@ -443,7 +473,27 @@ namespace AfterDarkClub
                 if (d2 <= .04f) inside++;       // within 20 cm of the middle
             }
             if (restless * 2 < best && inside < _pileObjects) { _pileStreak = 0; return; }
-            _pileStreak++;
+            // Is it the pile from the last check? It may drift a little and
+            // trade a few members, but at least half of the smaller of the two
+            // must be the same objects, and its middle must be within two pile
+            // radii of where it was. A short pile by the bar and then another
+            // by the stage are two piles, not one long one.
+            int same = 0, members = 0;
+            for (int j = 0; j < m; j++)
+            {
+                if ((_cPos[j] - _bestCenter).sqrMagnitude > r2) continue;
+                members++;
+                if (_pileMark[_cIdx[j]] == _pileStamp) same++;
+            }
+            float reach = 2f * _pileMeters;
+            int smaller = members < _pileMembers ? members : _pileMembers;
+            bool continuing = _pileStreak > 0 && same * 2 >= smaller &&
+                              (_bestCenter - _pileCenter).sqrMagnitude <= reach * reach;
+            _pileStamp++;
+            for (int j = 0; j < m; j++)
+                if ((_cPos[j] - _bestCenter).sqrMagnitude <= r2) _pileMark[_cIdx[j]] = _pileStamp;
+            _pileMembers = members; _pileCenter = _bestCenter;
+            _pileStreak = continuing ? _pileStreak + 1 : 1;
             if (_pileStreak < pileSeconds) return;
             _Trigger(_bestCenter, best, m, "pile");
         }
@@ -482,14 +532,19 @@ namespace AfterDarkClub
             float r2 = (reason == "pile" ? _pileMeters : _clusterMeters);
             r2 *= r2;
 
-            // Suspect: the network owner of most clustered objects.
+            // Suspect: the network owner of most clustered objects, as seen
+            // when each was sampled. The report uses up this evidence, so the
+            // same records never make a second report.
             int tallies = 0;
+            bool pile = reason == "pile";
             for (int j = 0; j < candidates; j++)
             {
                 if ((_cPos[j] - center).sqrMagnitude > r2) continue;
-                VRCPlayerApi o = Networking.GetOwner(objects[_cIdx[j]].gameObject);
-                if (!Utilities.IsValid(o)) continue;
-                int id = o.playerId, slot = -1;
+                int i = _cIdx[j];
+                if (pile) _pileSpent[i] = true;
+                else _spentAt[i] = now;
+                int id = _cOwner[j], slot = -1;
+                if (id < 0) continue;
                 for (int k = 0; k < tallies; k++) if (_tallyIds[k] == id) { slot = k; break; }
                 if (slot < 0 && tallies < _tallyIds.Length) { slot = tallies; _tallyIds[slot] = id; _tallyCounts[slot] = 0; tallies++; }
                 if (slot >= 0) _tallyCounts[slot]++;
@@ -578,11 +633,13 @@ namespace AfterDarkClub
                 if (syncs[i] == null || !t.gameObject.activeInHierarchy) continue;
                 bool displaced = (t.position - _Home(i)).sqrMagnitude > home2;
                 VRCPlayerApi o = Networking.GetOwner(t.gameObject);
-                bool suspectOwned = suspectId >= 0 && Utilities.IsValid(o) && o.playerId == suspectId;
+                bool valid = Utilities.IsValid(o);
+                bool suspectOwned = suspectId >= 0 && valid && o.playerId == suspectId;
                 // A full lock sends home everything that is out of place. A
-                // suspect-only lock only takes back what the suspect owns: a
-                // cup in an honest player's hand stays there.
-                _sweep[i] = _quarantine ? suspectOwned : (displaced || suspectOwned);
+                // suspect-only lock only takes back what a suspect owns (this
+                // one or an earlier one): a cup in an honest player's hand
+                // stays there.
+                _sweep[i] = _quarantine ? valid && _IsSuspect(o.playerId) : (displaced || suspectOwned);
             }
             _sweeping = isResetter; _sweepCursor = 0;
 
@@ -617,11 +674,29 @@ namespace AfterDarkClub
                 int i = _sweepCursor++;
                 if (!_sweep[i] || objects[i] == null || syncs[i] == null) continue;
                 budget--;
+                _sweep[i] = false;
                 GameObject go = objects[i].gameObject;
+                // The queue was made at the trigger, frames ago. In a
+                // suspect-only lock, only take what a suspect still has: a
+                // player who picked it up in the meantime keeps it.
+                if (_quarantine && !_SuspectStillHas(i, go)) continue;
                 if (!Networking.IsOwner(go)) Networking.SetOwner(local, go);
                 syncs[i].Respawn();
             }
             if (_sweepCursor >= _n) _sweeping = false;
+        }
+
+        private bool _SuspectStillHas(int i, GameObject go)
+        {
+            VRCPlayerApi o = Networking.GetOwner(go);
+            if (!Utilities.IsValid(o) || !_IsSuspect(o.playerId)) return false;
+            VRC_Pickup p = pickups[i];
+            if (p != null && p.IsHeld)
+            {
+                VRCPlayerApi h = p.currentPlayer;
+                if (Utilities.IsValid(h) && !_IsSuspect(h.playerId)) return false;
+            }
+            return true;
         }
 
         private void _DropLocal()
@@ -637,6 +712,7 @@ namespace AfterDarkClub
 
         private void _Unlock()
         {
+            bool quarantine = _quarantine;
             _locked = false; _sweeping = false; _quarantine = false; _suspectCount = 0;
             float now = Time.time;
             _lastUnlockAt = now;
@@ -644,12 +720,22 @@ namespace AfterDarkClub
             {
                 if (_flipped[i] && pickups[i] != null) pickups[i].pickupable = true;
                 _flipped[i] = false;
-                _away[i] = false; _restless[i] = false; _pinned[i] = false;
-                // Rebase on the pinned home: if the attacker still holds a
-                // cluster, the snap back to it reads as a fresh attack and the
-                // lock starts again.
+                // A full lock pinned every object; a suspect-only lock pinned
+                // the ones a suspect owned at the last pin.
+                bool wasPinned = !quarantine || _pinned[i];
+                _away[i] = false; _restless[i] = false; _pinned[i] = false; _pileSpent[i] = false;
+                // Rebase a pinned object on its home: if the attacker still
+                // holds a cluster, the snap back to it reads as a fresh attack
+                // and the lock starts again. This runs in Update, before this
+                // frame's pin, so physics or object sync may already have moved
+                // it: read the stored home, not where it is now. An object that
+                // stayed free keeps the place it really is.
                 Transform t = objects[i];
-                if (t != null && t.gameObject.activeInHierarchy) { _basePos[i] = t.position; _lastPos[i] = _basePos[i]; _baseTime[i] = now; _baseValid[i] = true; }
+                if (t != null && t.gameObject.activeInHierarchy)
+                {
+                    _basePos[i] = wasPinned ? _Home(i) : t.position;
+                    _lastPos[i] = _basePos[i]; _baseTime[i] = now; _baseValid[i] = true;
+                }
                 else _baseValid[i] = false;
             }
             _jumpFilled = 0; _pileStreak = 0; _armedAt = now;

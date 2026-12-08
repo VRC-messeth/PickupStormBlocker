@@ -2,6 +2,19 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- One incident now gives one report. In suspect-only mode the same jump records could be evaluated again after the resetter had taken objects back, which sent extra storm events, restarted the lock timer and could add the resetter as a suspect. Each report now uses up the evidence it was based on, and movement is attributed to the owner seen when it was sampled. A new attack by another player during the lock is still caught.
+- Suspect-only cleanup no longer takes a pickup from a player who grabbed it while it was waiting in the reset queue. Each object is checked again right before the resetter takes ownership and respawns it. The full lock still resets everything.
+- Pile detection only counts time for one continuing pile. A short pile in one place followed by a short pile somewhere else no longer adds up to a lock. A pile that drifts or trades a few objects still counts as the same pile.
+- Unlocking rebases each pinned object on its stored home (read through its current parent) instead of where it was at that moment, so an object moved earlier in the unlock frame is still noticed. Objects that stayed free in a suspect-only lock keep their real position.
+
+### Added
+
+- Offline regression tests for the guard: `dotnet run --project Tools/GuardTests` (not shipped in the package).
+
 ## [0.6.0]
 
 First public beta. The guard is taken from the pickup storm guard that has run in After Dark Club since October 2026, with its dependencies on other After Dark Club scripts removed.

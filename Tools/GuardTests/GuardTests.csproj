@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the shipped guard source against the stand-ins in Stubs.cs.
+       Point GuardSource at another copy to test a change before it lands:
+       dotnet run -p:GuardSource=path/to/PickupStormBlocker.cs -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0169;CS0414</NoWarn>
+    <GuardSource Condition="'$(GuardSource)' == ''">../../Packages/vip.afterdarkclub.pickupstormblocker/Runtime/PickupStormBlocker.cs</GuardSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Stubs.cs;Sim.cs;Tests.cs" />
+    <Compile Include="$(GuardSource)" Link="PickupStormBlocker.cs" />
+  </ItemGroup>
+</Project>

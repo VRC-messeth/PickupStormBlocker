@@ -5,13 +5,15 @@
 The repository is a Unity 2022.3 world project. Open it with the VRChat Creator Companion, which restores the VRChat SDK from `Packages/vpm-manifest.json`. The package is the folder `Packages/vip.afterdarkclub.pickupstormblocker`; everything outside it is development scaffolding and is not shipped.
 
 - `Tools > Pickup Storm Blocker > Dev - Build example scene` rebuilds the example scene from code (`Assets/Editor/PickupStormBlockerExampleBuilder.cs`). Change the builder rather than hand-editing the scene, or the next rebuild loses the edit.
+- `dotnet run --project Tools/GuardTests` runs the guard's regression tests without Unity (.NET 8 SDK). They compile `Runtime/PickupStormBlocker.cs` against small stand-ins for the Unity and VRChat types, so they check the guard's logic, not the UdonSharp compile or a real client.
 - `python Tools/make_release.py` writes the Creator Companion zip and the `.unitypackage` into `dist/`.
 
 ## Before opening a pull request
 
 1. The project compiles with no errors, including the UdonSharp compile.
-2. In the example scene, in Play Mode: an attack with the guard on is blocked and unlocks again; an attack with the guard off runs until stopped.
-3. If you touched detection, say what you tested it against: how many objects, how they moved, and whether ordinary play (throwing, resetting, respawning) still does not trigger it.
+2. `dotnet run --project Tools/GuardTests` passes. If you fixed a detection bug, add a test that fails without the fix.
+3. In the example scene, in Play Mode: an attack with the guard on is blocked and unlocks again; an attack with the guard off runs until stopped.
+4. If you touched detection, say what you tested it against: how many objects, how they moved, and whether ordinary play (throwing, resetting, respawning) still does not trigger it.
 
 ## Rules the guard must keep
 

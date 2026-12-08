@@ -90,3 +90,8 @@ __pycache__/
 
 # Local agent tooling state
 /.claude/
+
+# Offline guard tests: keep the project file, not the build output
+!/Tools/GuardTests/GuardTests.csproj
+/Tools/GuardTests/bin/
+/Tools/GuardTests/obj/
